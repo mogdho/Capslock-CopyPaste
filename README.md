@@ -82,6 +82,7 @@ Right-click the tray icon:
 | **Pause** | Caps Lock goes back to normal until you resume. The icon fades. *Tip: double-click the tray icon to pause / resume.* |
 | **Start with Windows** | Starts the script automatically when you log in, **with no admin pop-up**. Click again to turn it off. |
 | **Exit** | Closes the script. |
+| **Uninstall Capslock-CopyPaste...** | Removes its startup task and deletes the program file you launched. |
 
 > 💡 If you move the script to another folder, just tick **Start with Windows** again.
 
@@ -126,11 +127,7 @@ flowchart TD
 
 ## 🗑️ Uninstall
 
-1. Right-click the tray icon → **untick Start with Windows** *(removes its startup task)*.
-2. Right-click the tray icon → **Exit**.
-3. Delete `Capslock-CopyPaste.exe` / `.ahk`.
-
-> ⚠️ **Already deleted it?** The startup task is left behind. Press `Win + R` → `taskschd.msc` → right-click **Capslock-CopyPaste (AutoHotkey)** → **Delete**.
+Right-click the tray icon → **Uninstall Capslock-CopyPaste...** and confirm. It removes its startup task and deletes the `.exe` or `.ahk` file you launched. It leaves other files in that folder alone.
 
 ---
 

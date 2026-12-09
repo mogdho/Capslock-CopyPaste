@@ -1,7 +1,7 @@
 #Requires AutoHotkey v2.0
 ;@Ahk2Exe-SetName Capslock-CopyPaste
 ;@Ahk2Exe-SetDescription Capslock-CopyPaste
-;@Ahk2Exe-SetVersion 1.0.0
+;@Ahk2Exe-SetVersion 1.1.0
 ;@Ahk2Exe-SetCompanyName Mogdho Paul
 ;@Ahk2Exe-SetCopyright Mogdho Paul - MIT License
 ;@Ahk2Exe-SetMainIcon assets\icon.ico
@@ -184,6 +184,8 @@ SetupTray() {
     tray.Add("Start with Windows", ToggleStartup)
     tray.Add()
     tray.Add("Exit", (*) => ExitApp())
+    tray.Add()
+    tray.Add("Uninstall Capslock-CopyPaste...", UninstallApp)
     tray.Default := "Pause"           ; Double-click the tray icon = pause / resume
     OnMessage(0x1A, OnThemeChange)    ; WM_SETTINGCHANGE: follow light/dark taskbar
     UpdateTray()
@@ -203,6 +205,27 @@ UpdateTray() {
 }
 
 StartupTaskName() => AppName " (AutoHotkey)"
+
+UninstallApp(*) {
+    global AppName
+    answer := MsgBox("This removes the Capslock-CopyPaste startup task and deletes the program file you launched:`n`n"
+        . A_ScriptFullPath "`n`nThis cannot be undone. Continue?", "Uninstall " AppName, "YesNo Icon! Default2")
+    if (answer != "Yes")
+        return
+
+    try {
+        svc := ComObject("Schedule.Service")
+        svc.Connect()
+        svc.GetFolder("\").DeleteTask(StartupTaskName(), 0)
+    }
+    SetCapsLockState "Off" ; Leave Caps Lock in its normal, off state as the hook is removed.
+
+    deleteScript := A_Temp "\Capslock-CopyPaste-uninstall.cmd"
+    try FileDelete(deleteScript)
+    FileAppend("@echo off`r`ntimeout /t 2 /nobreak >nul`r`ndel /f /q " Chr(34) A_ScriptFullPath Chr(34) "`r`ndel /f /q " Chr(34) deleteScript Chr(34) "`r`n", deleteScript, "UTF-8-RAW")
+    Run(A_ComSpec " /c start " Chr(34) Chr(34) " /b " Chr(34) deleteScript Chr(34),, "Hide")
+    ExitApp()
+}
 
 ; True if a logon task exists AND points at this script's current location
 StartupEnabled() {
